@@ -1,0 +1,73 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiet Focus Timer</title>
+<style>
+body { font: 18px system-ui, sans-serif; background: #f2f5f2; color: #20332a; margin: 0; padding: 2rem; }
+main { max-width: 32rem; margin: 4rem auto; text-align: center; }
+input, button { font: inherit; padding: .6rem; margin: .3rem; }
+#clock { font-size: 4rem; font-variant-numeric: tabular-nums; margin: 1.5rem; }
+</style>
+  </head>
+  <body>
+  <main>
+  <h1>Quiet Focus Timer</h1>
+<p>A simple timer for a focused session. It runs locally in your browser.</p>
+  <label for="minutes">Minutes</label>
+  <input id="minutes" type="number" min="1" max="180" value="25">
+  <div id="clock" aria-label="Time remaining">25:00</div>
+  <button id="start" type="button">Start</button>
+  <button id="pause" type="button">Pause</button>
+  <button id="reset" type="button">Reset</button>
+  <p id="status" role="status">Ready</p>
+  </main>
+  <script>
+  const minutes = document.getElementById('minutes');
+const clock = document.getElementById('clock');
+const status = document.getElementById('status');
+let remaining = 25 * 60;
+let deadline = 0;
+let interval = null;
+function render() {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  clock.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function stopTimer() {
+  if (interval !== null) clearInterval(interval);
+  interval = null;
+}
+function tick() {
+  remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  render();
+  if (remaining === 0) { stopTimer(); status.textContent = 'Finished'; }
+}
+function resetTimer() {
+  stopTimer();
+  const value = Math.min(180, Math.max(1, Number(minutes.value) || 25));
+  minutes.value = value;
+  remaining = Math.round(value * 60);
+  render();
+  status.textContent = 'Ready';
+}
+document.getElementById('start').addEventListener('click', () => {
+if (interval !== null) return;
+if (remaining === 0) resetTimer();
+deadline = Date.now() + remaining * 1000;
+status.textContent = 'Focusing';
+interval = setInterval(tick, 250);
+tick();
+});
+document.getElementById('pause').addEventListener('click', () => {
+if (interval === null) return;
+tick();
+stopTimer();
+if (remaining > 0) status.textContent = 'Paused';
+});
+document.getElementById('reset').addEventListener('click', resetTimer);
+minutes.addEventListener('change', resetTimer);
+</script>
+</body>
+  </html>
